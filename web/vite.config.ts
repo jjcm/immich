@@ -20,9 +20,32 @@ const proxy: Record<string, string | ProxyOptions> = {
   '/custom.css': upstream,
 };
 
-export default defineConfig({
+export default defineConfig(() => ({
   build: {
     target: 'es2022',
+  },
+  environments: {
+    client: {
+      build: {
+        rollupOptions: {
+          output: {
+            strictExecutionOrder: true,
+            // merge tiny shared chunks to avoid hundreds of small requests at boot
+            codeSplitting: {
+              minSize: 20_000,
+              minShareCount: 2,
+              groups: [
+                {
+                  name: 'app',
+                  entriesAware: true,
+                  entriesAwareMergeThreshold: 20 * 1024,
+                },
+              ],
+            },
+          },
+        },
+      },
+    },
   },
   resolve: {
     alias: {
@@ -68,4 +91,4 @@ export default defineConfig({
       TZ: 'UTC',
     },
   },
-} as UserConfig);
+}) as UserConfig);
